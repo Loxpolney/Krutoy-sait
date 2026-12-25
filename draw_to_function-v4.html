@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рисунок и фото в математическую функцию (Ряд Фурье Pro)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-color: #1e293b;
+            --card-bg: #020617;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --purple: #818cf8;
+            --purple-hover: #6366f1;
+            --emerald: #34d399;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body {
+            margin: 0;
+            padding: 18px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: 1.55rem;
+            text-align: center;
+        }
+
+        p.subtitle {
+            margin: 0 0 14px 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 760px;
+        }
+
+        .presets-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+            background: var(--panel-color);
+            padding: 10px 14px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            max-width: 1200px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .presets-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+
+        button.preset-btn {
+            background-color: #334155;
+            color: var(--text-main);
+            border: 1px solid #475569;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button.preset-btn:hover, button.preset-btn.active {
+            background-color: var(--purple);
+            border-color: var(--purple);
+            color: #fff;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .canvas-wrapper {
+            background: var(--panel-color);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .canvas-box {
+            position: relative;
+        }
+
+        canvas#canvas {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: crosshair;
+            touch-action: none;
+            display: block;
+        }
+
+        .drop-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            border: 2px dashed var(--accent);
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--accent);
+            pointer-events: none;
+            font-size: 1.05rem;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .drop-overlay.visible {
+            display: flex;
+        }
+
+        .controls-grid {
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 10px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .btn-row {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 7px 13px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+            color: white;
+        }
+
+        button.secondary {
+            background-color: #334155;
+            color: var(--text-main);
+        }
+
+        button.secondary:hover {
+            background-color: #475569;
+        }
+
+        button.active-toggle {
+            background-color: var(--emerald);
+            color: #020617;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(2, 6, 23, 0.45);
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .slider-group span {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .image-tools-panel {
+            width: 100%;
+            margin-top: 10px;
+            background: rgba(2, 6, 23, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            box-sizing: border-box;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .image-tools-panel.visible {
+            display: flex;
+        }
+
+        .image-tools-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .image-tools-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .spectrum-box {
+            width: 100%;
+            margin-top: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        .spectrum-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        canvas#spectrumCanvas {
+            width: 100%;
+            height: 60px;
+            display: block;
+        }
+
+        .output-panel {
+            flex: 1;
+            min-width: 340px;
+            max-width: 560px;
+            background: var(--panel-color);
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .tab-btn.active {
+            background: #334155;
+            color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        .curve-badge {
+            font-size: 0.8rem;
+            color: #c7d2fe;
+            background: rgba(129, 140, 248, 0.15);
+            border: 1px solid rgba(129, 140, 248, 0.3);
+            padding: 6px 10px;
+            border-radius: 6px;
+            line-height: 1.35;
+        }
+
+        textarea {
+            width: 100%;
+            height: 210px;
+            background: var(--card-bg);
+            color: #a7f3d0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82rem;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.88rem;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 0.8rem;
+            min-height: 1.1em;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            background: rgba(2, 6, 23, 0.4);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Рисунок и фото → Математическая функция</h1>
+    <p class="subtitle">Нарисуйте контур, загрузите или перетащите фото (PNG, JPG, WEBP, SVG), выберите пресет или введите свои уравнения x(t) и y(t).</p>
+
+    <div class="presets-bar">
+        <span class="presets-label">Пресеты:</span>
+        <button class="preset-btn" data-preset="heart">❤️ Сердце</button>
+        <button class="preset-btn" data-preset="butterfly">🦋 Бабочка</button>
+        <button class="preset-btn" data-preset="lissajous">∞ Лиссажу</button>
+        <button class="preset-btn" data-preset="rose">🌸 Роза Гранди</button>
+        <button class="preset-btn" data-preset="star">⭐ Звезда</button>
+        <button class="preset-btn" data-preset="spirograph">🌀 Гипотрохоида</button>
+        <button class="preset-btn" data-preset="treble">🎼 Скрипичный ключ</button>
+    </div>
+
+    <div class="container">
+        <div class="canvas-wrapper" id="dropZone">
+            <div class="canvas-box">
+                <canvas id="canvas" width="520" height="520"></canvas>
+                <div class="drop-overlay" id="dropOverlay">Отпустите фото (PNG, JPG, WEBP) или SVG</div>
+            </div>
+
+            <div class="controls-grid">
+                <div class="slider-group">
+                    <label>Гармоник: <span id="harmonicsVal">60</span></label>
+                    <input type="range" id="harmonicsSlider" min="1" max="350" value="60">
+                </div>
+                <div class="slider-group">
+                    <label>Скорость: <span id="speedVal">3x</span></label>
+                    <input type="range" id="speedSlider" min="1" max="10" value="3">
+                </div>
+                <div class="slider-group">
+                    <label>Время t: <span id="timeVal">0.00</span></label>
+                    <input type="range" id="timeSlider" min="0" max="628" value="0">
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button id="pauseBtn" class="secondary">⏸ Пауза</button>
+                <button id="xrayBtn" class="secondary active-toggle">👁 Рентген</button>
+                <button id="fileUploadBtn">🖼 Загрузить фото / SVG</button>
+                <input type="file" id="fileInput" accept="image/*,.svg">
+                <button id="savePngBtn" class="secondary">📷 PNG</button>
+                <button id="clearBtn" class="secondary">🗑 Очистить</button>
+            </div>
+
+            <!-- Панель настройки выделения контура с фотографии -->
+            <div class="image-tools-panel" id="imageToolsPanel">
+                <div class="image-tools-header">
+                    <span>⚙️ Настройка выделения контура с фото</span>
+                    <button id="closeImgToolsBtn" class="secondary" style="padding: 2px 8px; font-size: 0.75rem;">✕</button>
+                </div>
+                <div class="image-tools-row">
+                    <div class="slider-group" style="flex: 1; min-width: 150px;">
+                        <label>Порог яркости: <span id="thresholdVal">128</span></label>
+                        <input type="range" id="thresholdSlider" min="10" max="245" value="128">
+                    </div>
+                    <button id="invertBtn" class="secondary">🔄 Инвертировать фон</button>
+                    <button id="toggleBgPhotoBtn" class="secondary active-toggle">🖼 Фон фото</button>
+                </div>
+            </div>
+
+            <div class="spectrum-box">
+                <div class="spectrum-title">
+                    <span>Спектр амплитуд гармоник (вклад окружностей)</span>
+                    <span id="errorMetric">Точность: —</span>
+                </div>
+                <canvas id="spectrumCanvas" width="490" height="60"></canvas>
+            </div>
+        </div>
+
+        <div class="output-panel">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="outputTab">Уравнения и экспорт</button>
+                <button class="tab-btn" data-tab="customTab">Конструктор формул</button>
+            </div>
+
+            <div id="outputTab" class="tab-content active">
+                <div id="curveInfo" class="curve-badge">Режим: Свободное рисование</div>
+                <textarea id="formulaOutput" readonly placeholder="Нарисуйте линию, загрузите фото или выберите пресет..."></textarea>
+                <div class="action-row">
+                    <button id="copyBtn">📋 Копировать x(t), y(t)</button>
+                    <button id="copyDesmosBtn" class="secondary">📈 Формат для Desmos</button>
+                </div>
+                <div class="hint">
+                    <strong>Как загружать фотографии:</strong><br>
+                    • Нажмите <b>«Загрузить фото / SVG»</b> или перетащите картинку (PNG, JPG, WEBP) прямо на чёрный холст (также работает вставка из буфера обмена <b>Ctrl+V</b>).<br>
+                    • Лучше всего подходят контрастные силуэты, логотипы, рисунки на белом/тёмном фоне или портреты. Ползунком <b>«Порог яркости»</b> можно точно поймать нужный контур.
+                </div>
+            </div>
+
+            <div id="customTab" class="tab-content">
+                <div class="input-group">
+                    <label for="customX">Уравнение x(t) (t ∈ [0, 2π]):</label>
+                    <input type="text" id="customX" value="150 * cos(t) + 60 * cos(4*t)">
+                </div>
+                <div class="input-group">
+                    <label for="customY">Уравнение y(t) (t ∈ [0, 2π]):</label>
+                    <input type="text" id="customY" value="150 * sin(t) - 60 * sin(4*t)">
+                </div>
+                <div class="error-msg" id="customError"></div>
+                <button id="applyCustomBtn">▶ Построить и разложить в ряд</button>
+                <div class="hint">
+                    <strong>Доступные функции:</strong><br>
+                    <code>sin(t)</code>, <code>cos(t)</code>, <code>tan(t)</code>, <code>abs(t)</code>, <code>sqrt(t)</code>, <code>exp(t)</code>, <code>pow(a,b)</code>, <code>PI</code>.<br>
+                    <em>Пример эпитрохоиды:</em><br>
+                    <code>x(t) = 120*cos(t) + 50*cos(5*t)</code><br>
+                    <code>y(t) = 120*sin(t) + 50*sin(5*t)</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const spectrumCanvas = document.getElementById('spectrumCanvas');
+        const sCtx = spectrumCanvas.getContext('2d');
+
+        const formulaOutput = document.getElementById('formulaOutput');
+        const harmonicsSlider = document.getElementById('harmonicsSlider');
+        const harmonicsVal = document.getElementById('harmonicsVal');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedVal = document.getElementById('speedVal');
+        const timeSlider = document.getElementById('timeSlider');
+        const timeVal = document.getElementById('timeVal');
+
+        const pauseBtn = document.getElementById('pauseBtn');
+        const xrayBtn = document.getElementById('xrayBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyDesmosBtn = document.getElementById('copyDesmosBtn');
+        const savePngBtn = document.getElementById('savePngBtn');
+        const fileUploadBtn = document.getElementById('fileUploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const dropOverlay = document.getElementById('dropOverlay');
+
+        const imageToolsPanel = document.getElementById('imageToolsPanel');
+        const closeImgToolsBtn = document.getElementById('closeImgToolsBtn');
+        const thresholdSlider = document.getElementById('thresholdSlider');
+        const thresholdVal = document.getElementById('thresholdVal');
+        const invertBtn = document.getElementById('invertBtn');
+        const toggleBgPhotoBtn = document.getElementById('toggleBgPhotoBtn');
+
+        const curveInfo = document.getElementById('curveInfo');
+        const errorMetric = document.getElementById('errorMetric');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        const customXInput = document.getElementById('customX');
+        const customYInput = document.getElementById('customY');
+        const customError = document.getElementById('customError');
+        const applyCustomBtn = document.getElementById('applyCustomBtn');
+
+        let isDrawing = false;
+        let isPaused = false;
+        let showXray = true;
+        let rawPoints = [];
+        let fourier = [];
+        let path = [];
+        let time = 0;
+        let mode = 'IDLE';
+
+        // Состояние для загруженного растрового изображения
+        let loadedImg = null;
+        let imgInvert = false;
+        let showBgPhoto = true;
+        let imgDrawRect = { x: 0, y: 0, w: 0, h: 0 };
+
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+
+        // Вкладки
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Пресеты
+        const presets = {
+            heart: {
+                name: "Кривая сердца: x = 16sin³(t), y = 13cos(t) - 5cos(2t) - 2cos(3t) - cos(4t)",
+                harmonics: 15,
+                generate: (N = 260) => {
+                    const pts = [];
+                    for (let i = 0; i < N; i++) {
+                        const t = (i / N) * 2 * Math.PI;
+                        const x = 16 * Math.pow(Math.sin(t), 3);
+                        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                        pts.push({ x: x * 11, y: y * 11 - 15 });
+                    }
+                    return pts;
+                }
+            },
+            butterfly: {
+                name: "Кривая бабочки Темпла Фэя: r = e^sin(t) - 2cos(4t) + sin⁵((2t - π)/24)",
+                harmonics: 80,
+                generate: (N = 450) => {
+                    const pts = [];
+                    for (let i = 0; i < N; i++) {
+                        const t = (i / N) * 2 * Math.PI;
+                        const r = Math.exp(Math.sin(t)) - 2 * Math.cos(4 * t) + Math.pow(Math.sin((2 * t - Math.PI) / 24), 5);
+                        const x = r * Math.cos(t);
+                        const y = -r * Math.sin(t);
+                        pts.push({ x: x * 52, y: y * 52 + 25 });
+                    }
+                    return pts;
+                }
+            },
+            lissajous: {
+                name: "Фигура Лиссажу (3:4): x = A·sin(3t + π/2), y = B·sin(4t)",
+                harmonics: 10,
+                generate: (N = 260) => {
+                    const pts = [];
+                    for (let i = 0; i < N; i++) {
+                        const t = (i / N) * 2 * Math.PI;
+                        const x = 190 * Math.sin(3 * t + Math.PI / 2);
+                        const y = 190 * Math.sin(4 * t);
+                        pts.push({ x, y });
+                    }
+                    return pts;
+                }
+            },
+            rose: {
+                name: "Роза Гвидо Гранди (k = 5): r = cos(5t)",
+                harmonics: 12,
+                generate: (N = 300) => {
+                    const pts = [];
+                    for (let i = 0; i < N; i++) {
+                        const t = (i / N) * 2 * Math.PI;
+                        const r = 200 * Math.cos(5 * t);
+                        const x = r * Math.cos(t);
+                        const y = r * Math.sin(t);
+                        pts.push({ x, y });
+                    }
+                    return pts;
+                }
+            },
+            star: {
+                name: "Пятиконечная звезда (кусочно-линейный контур)",
+                harmonics: 45,
+                generate: (N = 300) => {
+                    const vertices = [];
+                    const spikes = 5;
+                    const outerR = 205;
+                    const innerR = 82;
+                    for (let i = 0; i < spikes * 2; i++) {
+                        const r = i % 2 === 0 ? outerR : innerR;
+                        const angle = (i * Math.PI) / spikes - Math.PI / 2;
+                        vertices.push({ x: r * Math.cos(angle), y: r * Math.sin(angle) });
+                    }
+                    const pts = [];
+                    const perEdge = Math.floor(N / vertices.length);
+                    for (let i = 0; i < vertices.length; i++) {
+                        const v1 = vertices[i];
+                        const v2 = vertices[(i + 1) % vertices.length];
+                        for (let j = 0; j < perEdge; j++) {
+                            const f = j / perEdge;
+                            pts.push({
+                                x: v1.x + (v2.x - v1.x) * f,
+                                y: v1.y + (v2.y - v1.y) * f
+                            });
+                        }
+                    }
+                    return pts;
+                }
+            },
+            spirograph: {
+                name: "Гипотрохоида (Спирограф): R=7, r=3, d=5",
+                harmonics: 15,
+                generate: (N = 360) => {
+                    const pts = [];
+                    const R = 7, r = 3, d = 5;
+                    const scale = 22;
+                    for (let i = 0; i < N; i++) {
+                        const t = (i / N) * 6 * Math.PI;
+                        const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+                        const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+                        pts.push({ x: x * scale, y: y * scale });
+                    }
+                    return pts;
+                }
+            },
+            treble: {
+                name: "Скрипичный ключ (сплайн-траектория)",
+                harmonics: 95,
+                generate: (N = 400) => {
+                    const control = [
+                        {x: 10, y: 185}, {x: -20, y: 195}, {x: -35, y: 170}, {x: -15, y: 150},
+                        {x: 15, y: 165}, {x: 12, y: 205}, {x: -10, y: 215}, {x: -5, y: 120},
+                        {x: 5, y: -60}, {x: 15, y: -175}, {x: 35, y: -195}, {x: 45, y: -150},
+                        {x: 20, y: -90}, {x: -35, y: -35}, {x: -55, y: 30}, {x: -30, y: 85},
+                        {x: 30, y: 90}, {x: 60, y: 45}, {x: 40, y: -5}, {x: -5, y: -10},
+                        {x: -30, y: 25}, {x: -10, y: 60}, {x: 20, y: 50}, {x: 15, y: 20},
+                        {x: -15, y: 30}, {x: -45, y: 75}, {x: -65, y: 20}, {x: -45, y: -50},
+                        {x: 10, y: -105}, {x: 30, y: -155}, {x: 22, y: -175}, {x: 8, y: -140},
+                        {x: -2, y: -40}, {x: -12, y: 120}, {x: 10, y: 185}
+                    ];
+                    const pts = [];
+                    const totalSegs = control.length - 1;
+                    for (let i = 0; i < N; i++) {
+                        const pos = (i / N) * totalSegs;
+                        const idx = Math.floor(pos);
+                        const frac = pos - idx;
+                        const p0 = control[Math.max(0, idx - 1)];
+                        const p1 = control[idx];
+                        const p2 = control[Math.min(totalSegs, idx + 1)];
+                        const p3 = control[Math.min(totalSegs, idx + 2)];
+
+                        const t2 = frac * frac;
+                        const t3 = t2 * frac;
+                        const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * frac + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+                        const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * frac + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+                        pts.push({ x, y });
+                    }
+                    return pts;
+                }
+            }
+        };
+
+        function resampleAndSmooth(points, targetCount = 300) {
+            if (points.length < 3) return points;
+
+            const smoothed = points.map((p, i) => {
+                const prev = points[(i - 1 + points.length) % points.length];
+                const next = points[(i + 1) % points.length];
+                return {
+                    x: 0.25 * prev.x + 0.5 * p.x + 0.25 * next.x,
+                    y: 0.25 * prev.y + 0.5 * p.y + 0.25 * next.y
+                };
+            });
+
+            const closed = [...smoothed, smoothed[0]];
+            const dists = [0];
+            let totalLen = 0;
+            for (let i = 1; i < closed.length; i++) {
+                totalLen += Math.hypot(closed[i].x - closed[i - 1].x, closed[i].y - closed[i - 1].y);
+                dists.push(totalLen);
+            }
+            if (totalLen === 0) return points;
+
+            const resampled = [];
+            for (let k = 0; k < targetCount; k++) {
+                const targetDist = (k / targetCount) * totalLen;
+                let idx = 1;
+                while (idx < dists.length - 1 && dists[idx] < targetDist) idx++;
+                const segLen = dists[idx] - dists[idx - 1];
+                const t = segLen === 0 ? 0 : (targetDist - dists[idx - 1]) / segLen;
+                resampled.push({
+                    x: closed[idx - 1].x + (closed[idx].x - closed[idx - 1].x) * t,
+                    y: closed[idx - 1].y + (closed[idx].y - closed[idx - 1].y) * t
+                });
+            }
+            return resampled;
+        }
+
+        function dft(points) {
+            const X = [];
+            const N = points.length;
+            for (let k = 0; k < N; k++) {
+                let re = 0;
+                let im = 0;
+                const freq = k <= N / 2 ? k : k - N;
+                for (let n = 0; n < N; n++) {
+                    const phi = (2 * Math.PI * freq * n) / N;
+                    re += points[n].x * Math.cos(phi) + points[n].y * Math.sin(phi);
+                    im += points[n].y * Math.cos(phi) - points[n].x * Math.sin(phi);
+                }
+                re = re / N;
+                im = im / N;
+
+                const amp = Math.sqrt(re * re + im * im);
+                const phase = Math.atan2(im, re);
+                X.push({ re, im, freq, amp, phase });
+            }
+            return X.sort((a, b) => b.amp - a.amp);
+        }
+
+        function generateFormula(fourierData, count, isDesmos = false) {
+            const limit = Math.min(count, fourierData.length);
+            let xTerms = [];
+            let yTerms = [];
+
+            for (let i = 0; i < limit; i++) {
+                const { freq, amp, phase } = fourierData[i];
+                if (amp < 0.05) continue;
+
+                const a = amp.toFixed(2);
+                const p = phase.toFixed(2);
+                const mul = isDesmos ? '' : '·';
+
+                if (freq === 0) {
+                    xTerms.push(`${(amp * Math.cos(phase)).toFixed(2)}`);
+                    yTerms.push(`${(-amp * Math.sin(phase)).toFixed(2)}`);
+                } else {
+                    const signP = phase >= 0 ? `+ ${p}` : `- ${Math.abs(p).toFixed(2)}`;
+                    const freqStr = freq === 1 ? 't' : (freq === -1 ? '-t' : `${freq}t`);
+                    xTerms.push(`${a}${mul}\cos(${freqStr} ${signP})`);
+                    yTerms.push(`${(-amp).toFixed(2)}${mul}\sin(${freqStr} ${signP})`);
+                }
+            }
+
+            const cleanX = xTerms.join(' + ').replace(/\+ -/g, '- ');
+            const cleanY = yTerms.join(' + ').replace(/\+ -/g, '- ');
+
+            if (isDesmos) {
+                return `(${cleanX}, ${cleanY})`;
+            }
+            const plainX = cleanX.replace(/\\cos/g, 'cos');
+            const plainY = cleanY.replace(/\\sin/g, 'sin');
+            return `x(t) = ${plainX}\n\ny(t) = ${plainY}`;
+        }
+
+        function drawSpectrum() {
+            sCtx.clearRect(0, 0, spectrumCanvas.width, spectrumCanvas.height);
+            if (fourier.length === 0) return;
+
+            const limit = Math.min(parseInt(harmonicsSlider.value), fourier.length);
+            const displayCount = Math.min(90, fourier.length);
+            const maxAmp = fourier[0].amp || 1;
+            const barWidth = spectrumCanvas.width / displayCount;
+
+            let totalEnergy = 0;
+            let capturedEnergy = 0;
+            for (let i = 0; i < fourier.length; i++) {
+                const e = fourier[i].amp * fourier[i].amp;
+                totalEnergy += e;
+                if (i < limit) capturedEnergy += e;
+            }
+            const accuracy = totalEnergy > 0 ? ((capturedEnergy / totalEnergy) * 100).toFixed(1) : '100.0';
+            errorMetric.textContent = `Энергия сигнала: ${accuracy}%`;
+
+            for (let i = 0; i < displayCount; i++) {
+                const h = Math.max(2, (fourier[i].amp / maxAmp) * (spectrumCanvas.height - 6));
+                sCtx.fillStyle = i < limit ? '#34d399' : '#334155';
+                sCtx.fillRect(i * barWidth + 1, spectrumCanvas.height - h, Math.max(1, barWidth - 2), h);
+            }
+        }
+
+        function startFourierAnimation(points, labelText, preferredHarmonics = null) {
+            rawPoints = points;
+            fourier = dft(rawPoints);
+            harmonicsSlider.max = Math.min(350, fourier.length);
+
+            if (preferredHarmonics !== null) {
+                harmonicsSlider.value = Math.min(preferredHarmonics, fourier.length);
+            } else if (parseInt(harmonicsSlider.value) > fourier.length) {
+                harmonicsSlider.value = fourier.length;
+            }
+
+            harmonicsVal.textContent = harmonicsSlider.value;
+            curveInfo.textContent = labelText;
+            time = 0;
+            path = [];
+            mode = 'ANIMATING';
+            updateFormulaText();
+            drawSpectrum();
+        }
+
+        // === ИЗВЛЕЧЕНИЕ КОНТУРА ИЗ РАСТРОВОГО ФОТО (Алгоритм Мура / Moore-Neighbor Tracing) ===
+        function extractContourFromImage(img) {
+            const procSize = 240; // рабочее разрешение для быстрого и чистого трассирования
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = procSize;
+            offCanvas.height = procSize;
+            const oCtx = offCanvas.getContext('2d');
+
+            // Заливаем белым фоном (на случай PNG с прозрачностью)
+            oCtx.fillStyle = '#ffffff';
+            oCtx.fillRect(0, 0, procSize, procSize);
+
+            // Вписываем фото с полями 15%
+            const pad = procSize * 0.12;
+            const avail = procSize - pad * 2;
+            const ratio = Math.min(avail / img.width, avail / img.height);
+            const dw = img.width * ratio;
+            const dh = img.height * ratio;
+            const dx = (procSize - dw) / 2;
+            const dy = (procSize - dh) / 2;
+
+            oCtx.drawImage(img, dx, dy, dw, dh);
+
+            // Сохраняем координаты отрисовки для основного холста
+            const mainScale = (canvas.width * 0.76) / Math.max(img.width, img.height);
+            imgDrawRect = {
+                w: img.width * mainScale,
+                h: img.height * mainScale,
+                x: (canvas.width - img.width * mainScale) / 2,
+                y: (canvas.height - img.height * mainScale) / 2
+            };
+
+            const imgData = oCtx.getImageData(0, 0, procSize, procSize).data;
+            const thresh = parseInt(thresholdSlider.value);
+            const grid = new Uint8Array(procSize * procSize);
+
+            // Определяем по углам, светлый фон или тёмный, если пользователь не менял вручную
+            for (let i = 0; i < procSize * procSize; i++) {
+                const r = imgData[i * 4];
+                const g = imgData[i * 4 + 1];
+                const b = imgData[i * 4 + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                const isForeground = imgInvert ? (lum > thresh) : (lum < thresh);
+                grid[i] = isForeground ? 1 : 0;
+            }
+
+            // Поиск самого крупного замкнутого контура на бинарной маске
+            const visited = new Uint8Array(procSize * procSize);
+            let bestContour = [];
+
+            // 8 направлений по часовой стрелке: N, NE, E, SE, S, SW, W, NW
+            const dirs = [
+                [0, -1], [1, -1], [1, 0], [1, 1],
+                [0, 1], [-1, 1], [-1, 0], [-1, -1]
+            ];
+
+            for (let y = 1; y < procSize - 1; y++) {
+                for (let x = 1; x < procSize - 1; x++) {
+                    const idx = y * procSize + x;
+                    if (grid[idx] === 1 && grid[idx - 1] === 0 && !visited[idx]) {
+                        // Начинаем обход границы по Муру
+                        const contour = [];
+                        let cxP = x, cyP = y;
+                        let backtrackDir = 6; // пришли слева (W)
+                        let steps = 0;
+                        const maxSteps = procSize * procSize * 2;
+
+                        while (steps < maxSteps) {
+                            contour.push({ x: cxP, y: cyP });
+                            visited[cyP * procSize + cxP] = 1;
+
+                            let foundNext = false;
+                            const startDir = (backtrackDir + 1) % 8;
+                            for (let d = 0; d < 8; d++) {
+                                const checkDir = (startDir + d) % 8;
+                                const nx = cxP + dirs[checkDir][0];
+                                const ny = cyP + dirs[checkDir][1];
+
+                                if (nx >= 0 && nx < procSize && ny >= 0 && ny < procSize && grid[ny * procSize + nx] === 1) {
+                                    backtrackDir = (checkDir + 4) % 8;
+                                    cxP = nx;
+                                    cyP = ny;
+                                    foundNext = true;
+                                    break;
+                                }
+                            }
+
+                            if (!foundNext || (cxP === x && cyP === y && contour.length > 5)) {
+                                break;
+                            }
+                            steps++;
+                        }
+
+                        if (contour.length > bestContour.length) {
+                            bestContour = contour;
+                        }
+                    }
+                }
+            }
+
+            if (bestContour.length < 15) {
+                curveInfo.textContent = "⚠️ Не удалось выделить чёткий контур. Попробуйте подвигать «Порог яркости» или нажать «Инвертировать фон».";
+                return;
+            }
+
+            // Масштабируем найденные точки под размер основного холста
+            const scaleToMain = canvas.width / procSize;
+            const mapped = bestContour.map(p => ({
+                x: p.x * scaleToMain - cx,
+                y: p.y * scaleToMain - cy
+            }));
+
+            const resampled = resampleAndSmooth(mapped, 340);
+            startFourierAnimation(resampled, "Фотография: автоматический контур (ряд Фурье)", 110);
+        }
+
+        function handleFile(file) {
+            if (!file) return;
+            const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
+
+            if (isSvg) {
+                loadedImg = null;
+                imageToolsPanel.classList.remove('visible');
+                const reader = new FileReader();
+                reader.onload = ev => handleSvgText(ev.target.result);
+                reader.readAsText(file);
+            } else if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        loadedImg = img;
+                        // Автоопределение тёмного или светлого фона по краям картинки
+                        autoDetectBackground(img);
+                        imageToolsPanel.classList.add('visible');
+                        presetBtns.forEach(b => b.classList.remove('active'));
+                        extractContourFromImage(img);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert("Пожалуйста, выберите изображение (PNG, JPG, WEBP) или SVG-файл.");
+            }
+        }
+
+        function autoDetectBackground(img) {
+            const c = document.createElement('canvas');
+            c.width = 32; c.height = 32;
+            const g = c.getContext('2d');
+            g.drawImage(img, 0, 0, 32, 32);
+            const d = g.getImageData(0, 0, 32, 32).data;
+            // Проверяем яркость угловых пикселей
+            const corners = [0, 31 * 4, (31 * 32) * 4, (32 * 32 - 1) * 4];
+            let avgLum = 0;
+            corners.forEach(idx => {
+                avgLum += (0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]) / 4;
+            });
+            imgInvert = avgLum < 110; // если фон тёмный, ищем светлый объект
+            invertBtn.classList.toggle('active-toggle', imgInvert);
+        }
+
+        function handleSvgText(svgText) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(svgText, "image/svg+xml");
+            const geometries = doc.querySelectorAll('path, polygon, polyline, circle, ellipse, rect');
+            if (geometries.length === 0) {
+                alert("В SVG-файле не найдены векторные контуры.");
+                return;
+            }
+
+            let bestEl = null;
+            let maxLen = 0;
+            geometries.forEach(el => {
+                if (typeof el.getTotalLength === 'function') {
+                    const l = el.getTotalLength();
+                    if (l > maxLen) {
+                        maxLen = l;
+                        bestEl = el;
+                    }
+                }
+            });
+
+            if (!bestEl || maxLen === 0) return;
+
+            const N = 320;
+            const pts = [];
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+
+            for (let i = 0; i < N; i++) {
+                const pt = bestEl.getPointAtLength((i / N) * maxLen);
+                pts.push({ x: pt.x, y: pt.y });
+                if (pt.x < minX) minX = pt.x;
+                if (pt.x > maxX) maxX = pt.x;
+                if (pt.y < minY) minY = pt.y;
+                if (pt.y > maxY) maxY = pt.y;
+            }
+
+            const w = maxX - minX || 1;
+            const h = maxY - minY || 1;
+            const scale = 380 / Math.max(w, h);
+            const midX = (minX + maxX) / 2;
+            const midY = (minY + maxY) / 2;
+
+            const normalized = pts.map(p => ({
+                x: (p.x - midX) * scale,
+                y: (p.y - midY) * scale
+            }));
+
+            presetBtns.forEach(b => b.classList.remove('active'));
+            startFourierAnimation(normalized, "Импортированный SVG-контур", 85);
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left - cx,
+                y: clientY - rect.top - cy
+            };
+        }
+
+        function startDraw(e) {
+            e.preventDefault();
+            presetBtns.forEach(b => b.classList.remove('active'));
+            loadedImg = null;
+            imageToolsPanel.classList.remove('visible');
+            mode = 'DRAWING';
+            isDrawing = true;
+            rawPoints = [];
+            path = [];
+            rawPoints.push(getPos(e));
+        }
+
+        function moveDraw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            const last = rawPoints[rawPoints.length - 1];
+            if (Math.hypot(pos.x - last.x, pos.y - last.y) > 3) {
+                rawPoints.push(pos);
+            }
+        }
+
+        function endDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+
+            if (rawPoints.length < 5) {
+                mode = 'IDLE';
+                return;
+            }
+            const cleanPoints = resampleAndSmooth(rawPoints, 260);
+            startFourierAnimation(cleanPoints, "Режим: Сглаженный пользовательский контур", 60);
+        }
+
+        function updateFormulaText() {
+            if (fourier.length === 0) return;
+            const count = parseInt(harmonicsSlider.value);
+            harmonicsVal.textContent = count;
+            formulaOutput.value = generateFormula(fourier, count, false);
+        }
+
+        function evaluateCustomFormula() {
+            customError.textContent = "";
+            const exprX = customXInput.value.trim();
+            const exprY = customYInput.value.trim();
+            if (!exprX || !exprY) {
+                customError.textContent = "Введите оба уравнения x(t) и y(t).";
+                return;
+            }
+
+            try {
+                const mathScope = "const {sin, cos, tan, abs, sqrt, exp, pow, log, PI, E} = Math;";
+                const fnX = new Function("t", `${mathScope} return (${exprX});`);
+                const fnY = new Function("t", `${mathScope} return (${exprY});`);
+
+                const N = 320;
+                const pts = [];
+                let maxCoord = 1;
+
+                for (let i = 0; i < N; i++) {
+                    const t = (i / N) * 2 * Math.PI;
+                    const x = Number(fnX(t));
+                    const y = Number(fnY(t));
+                    if (!isFinite(x) || !isFinite(y)) throw new Error("Нечисловое значение");
+                    pts.push({ x, y: -y });
+                    maxCoord = Math.max(maxCoord, Math.abs(x), Math.abs(y));
+                }
+
+                const scale = maxCoord < 30 ? (190 / maxCoord) : 1;
+                const scaledPts = pts.map(p => ({ x: p.x * scale, y: p.y * scale }));
+
+                loadedImg = null;
+                imageToolsPanel.classList.remove('visible');
+                presetBtns.forEach(b => b.classList.remove('active'));
+                startFourierAnimation(scaledPts, `Пользовательская функция: x=${exprX}, y=${exprY}`, 40);
+                document.querySelector('[data-tab="outputTab"]').click();
+            } catch (err) {
+                customError.textContent = "Ошибка в синтаксисе формулы. Проверьте скобки и знаки умножения (*).";
+            }
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, canvas.height);
+            ctx.moveTo(0, cy); ctx.lineTo(canvas.width, cy);
+            ctx.stroke();
+        }
+
+        function drawBackgroundPhoto() {
+            if (!loadedImg || !showBgPhoto) return;
+            ctx.save();
+            ctx.globalAlpha = 0.25;
+            ctx.drawImage(loadedImg, imgDrawRect.x, imgDrawRect.y, imgDrawRect.w, imgDrawRect.h);
+            ctx.restore();
+        }
+
+        function drawXrayOutline() {
+            if (!showXray || rawPoints.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let i = 0; i < rawPoints.length; i++) {
+                const px = rawPoints[i].x + cx;
+                const py = rawPoints[i].y + cy;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawEpicycles(x, y, fourierData, limit, currentT) {
+            for (let i = 0; i < limit; i++) {
+                let prevX = x;
+                let prevY = y;
+                let { freq, amp, phase } = fourierData[i];
+
+                x += amp * Math.cos(freq * currentT + phase);
+                y += amp * Math.sin(freq * currentT + phase);
+
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(prevX, prevY, amp, 0, 2 * Math.PI);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.beginPath();
+                ctx.moveTo(prevX, prevY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+            return { x, y };
+        }
+
+        function rebuildPathUpTo(targetTime, limit) {
+            path = [];
+            const steps = Math.max(1, Math.floor((targetTime / (2 * Math.PI)) * fourier.length));
+            for (let s = 0; s <= steps; s++) {
+                const t = (s / fourier.length) * 2 * Math.PI;
+                let x = cx, y = cy;
+                for (let i = 0; i < limit; i++) {
+                    x += fourier[i].amp * Math.cos(fourier[i].freq * t + fourier[i].phase);
+                    y += fourier[i].amp * Math.sin(fourier[i].freq * t + fourier[i].phase);
+                }
+                path.unshift({ x, y });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+
+            if (mode === 'DRAWING') {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i < rawPoints.length; i++) {
+                    const px = rawPoints[i].x + cx;
+                    const py = rawPoints[i].y + cy;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            } else if (mode === 'ANIMATING' && fourier.length > 0) {
+                drawBackgroundPhoto();
+                drawXrayOutline();
+                const limit = Math.min(parseInt(harmonicsSlider.value), fourier.length);
+                const tip = drawEpicycles(cx, cy, fourier, limit, time);
+
+                if (!isPaused) {
+                    path.unshift(tip);
+                    if (path.length > fourier.length) {
+                        path.pop();
+                    }
+                }
+
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i < path.length; i++) {
+                    if (i === 0) ctx.moveTo(path[i].x, path[i].y);
+                    else ctx.lineTo(path[i].x, path[i].y);
+                }
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(tip.x, tip.y, 3.5, 0, 2 * Math.PI);
+                ctx.fill();
+
+                if (!isPaused) {
+                    const speed = parseInt(speedSlider.value) * 0.25;
+                    const dt = ((2 * Math.PI) / fourier.length) * speed;
+                    time += dt;
+                    if (time >= 2 * Math.PI) time %= (2 * Math.PI);
+
+                    timeSlider.value = Math.round(time * 100);
+                    timeVal.textContent = time.toFixed(2);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Обработчики событий
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                loadedImg = null;
+                imageToolsPanel.classList.remove('visible');
+                presetBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const key = btn.getAttribute('data-preset');
+                const preset = presets[key];
+                if (preset) {
+                    startFourierAnimation(preset.generate(), preset.name, preset.harmonics);
+                }
+            });
+        });
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        harmonicsSlider.addEventListener('input', () => {
+            updateFormulaText();
+            drawSpectrum();
+            if (isPaused && fourier.length > 0) {
+                const limit = Math.min(parseInt(harmonicsSlider.value), fourier.length);
+                rebuildPathUpTo(time, limit);
+            } else {
+                path = [];
+            }
+        });
+
+        speedSlider.addEventListener('input', () => {
+            speedVal.textContent = `${speedSlider.value}x`;
+        });
+
+        timeSlider.addEventListener('input', () => {
+            if (fourier.length === 0) return;
+            if (!isPaused) togglePause(true);
+            time = parseInt(timeSlider.value) / 100;
+            timeVal.textContent = time.toFixed(2);
+            const limit = Math.min(parseInt(harmonicsSlider.value), fourier.length);
+            rebuildPathUpTo(time, limit);
+        });
+
+        function togglePause(forcePause = null) {
+            isPaused = forcePause !== null ? forcePause : !isPaused;
+            pauseBtn.textContent = isPaused ? '▶ Продолжить' : '⏸ Пауза';
+            pauseBtn.classList.toggle('active-toggle', isPaused);
+        }
+
+        pauseBtn.addEventListener('click', () => togglePause());
+
+        xrayBtn.addEventListener('click', () => {
+            showXray = !showXray;
+            xrayBtn.classList.toggle('active-toggle', showXray);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            presetBtns.forEach(b => b.classList.remove('active'));
+            loadedImg = null;
+            imageToolsPanel.classList.remove('visible');
+            mode = 'IDLE';
+            rawPoints = [];
+            fourier = [];
+            path = [];
+            formulaOutput.value = '';
+            curveInfo.textContent = 'Режим: Свободное рисование';
+            errorMetric.textContent = 'Точность: —';
+            sCtx.clearRect(0, 0, spectrumCanvas.width, spectrumCanvas.height);
+        });
+
+        function copyText(text, btn) {
+            if (!text) return;
+            navigator.clipboard.writeText(text);
+            const orig = btn.textContent;
+            btn.textContent = '✅ Скопировано!';
+            setTimeout(() => btn.textContent = orig, 1500);
+        }
+
+        copyBtn.addEventListener('click', () => copyText(formulaOutput.value, copyBtn));
+
+        copyDesmosBtn.addEventListener('click', () => {
+            if (fourier.length === 0) return;
+            const count = parseInt(harmonicsSlider.value);
+            const desmosStr = generateFormula(fourier, count, true);
+            copyText(desmosStr, copyDesmosBtn);
+        });
+
+        savePngBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'fourier-epicycles.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // Загрузка фото и SVG (кнопка, Drag & Drop, Ctrl+V)
+        fileUploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+            fileInput.value = '';
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropOverlay.classList.add('visible');
+        });
+        dropZone.addEventListener('dragleave', () => dropOverlay.classList.remove('visible'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropOverlay.classList.remove('visible');
+            if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+        });
+
+        window.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    handleFile(item.getAsFile());
+                    break;
+                }
+            }
+        });
+
+        // Настройки обработки фото
+        thresholdSlider.addEventListener('input', () => {
+            thresholdVal.textContent = thresholdSlider.value;
+            if (loadedImg) extractContourFromImage(loadedImg);
+        });
+
+        invertBtn.addEventListener('click', () => {
+            imgInvert = !imgInvert;
+            invertBtn.classList.toggle('active-toggle', imgInvert);
+            if (loadedImg) extractContourFromImage(loadedImg);
+        });
+
+        toggleBgPhotoBtn.addEventListener('click', () => {
+            showBgPhoto = !showBgPhoto;
+            toggleBgPhotoBtn.classList.toggle('active-toggle', showBgPhoto);
+        });
+
+        closeImgToolsBtn.addEventListener('click', () => {
+            imageToolsPanel.classList.remove('visible');
+        });
+
+        applyCustomBtn.addEventListener('click', evaluateCustomFormula);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const defaultBtn = document.querySelector('[data-preset="butterfly"]');
+            if (defaultBtn) defaultBtn.click();
+        });
+
+        animate();
+    </script>
+</body>
+</html>
